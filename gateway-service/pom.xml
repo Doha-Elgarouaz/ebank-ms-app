@@ -5,10 +5,10 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.2</version>
+        <version>4.2.0</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
-    <groupId>org.example</groupId>
+    <groupId>net.doha</groupId>
     <artifactId>gateway-service</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>gateway-service</name>
@@ -18,11 +18,7 @@
         <license/>
     </licenses>
     <developers>
-        <developer>
-            <name>Doha El Garouaz</name>
-            <email>elgarouaz.doha.19@gmail.com</email>
-            <url>https://github.com/Doha-Elgarouaz</url>
-        </developer>
+        <developer/>
     </developers>
     <scm>
         <connection/>
@@ -32,7 +28,7 @@
     </scm>
     <properties>
         <java.version>21</java.version>
-        <spring-cloud.version>2025.1.4</spring-cloud.version>
+        <spring-cloud.version>2026.0.0</spring-cloud.version>
     </properties>
     <dependencies>
         <dependency>

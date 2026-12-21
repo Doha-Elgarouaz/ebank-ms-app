@@ -1,0 +1,43 @@
+<h2>Tableau de bord</h2>
+
+<div class="row g-3 mb-4 align-items-end">
+  <div class="col-md-3">
+    <label class="form-label" for="from">Déposées du</label>
+    <input id="from" type="date" class="form-control" [value]="from()" (change)="from.set($any($event.target).value)">
+  </div>
+  <div class="col-md-3">
+    <label class="form-label" for="to">au</label>
+    <input id="to" type="date" class="form-control" [value]="to()" (change)="to.set($any($event.target).value)">
+  </div>
+  <div class="col-md-3">
+    <button class="btn btn-outline-secondary" (click)="from.set(''); to.set('')">Toutes les dates</button>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-3">
+    <div class="card text-bg-warning"><div class="card-body">
+      <div>En attente</div><div class="fs-2 fw-bold">{{ enAttente() }}</div>
+    </div></div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-bg-success"><div class="card-body">
+      <div>Acceptées</div><div class="fs-2 fw-bold">{{ acceptees() }}</div>
+    </div></div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-bg-danger"><div class="card-body">
+      <div>Refusées</div><div class="fs-2 fw-bold">{{ refusees() }}</div>
+    </div></div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-bg-primary"><div class="card-body">
+      <div>Délai moyen de décision</div><div class="fs-2 fw-bold">{{ delaiMoyen() }}</div>
+    </div></div>
+  </div>
+</div>
+
+<p class="mt-4 text-muted">
+  {{ filtered().length }} demande(s) : {{ parAngular() }} par Angular, {{ parTelegram() }} par Telegram.
+  Actualisation automatique toutes les 10 secondes.
+</p>
