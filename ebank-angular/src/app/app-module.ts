@@ -15,8 +15,11 @@ import { FormsModule } from '@angular/forms';
 import { MesDemandes } from './pages/mes-demandes/mes-demandes';
 import { Conseiller } from './pages/conseiller/conseiller';
 import { Dashboard } from './pages/dashboard/dashboard';
+import { OperationsAnalytics } from './pages/operations-analytics/operations-analytics';
+
 @NgModule({
-  declarations: [App, Home, MesDemandes, Conseiller, Dashboard],   imports: [BrowserModule, FormsModule, AppRoutingModule],
+  declarations: [App, Home, MesDemandes, Conseiller, Dashboard, OperationsAnalytics],
+  imports: [BrowserModule, FormsModule, AppRoutingModule],
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(withInterceptors([includeBearerTokenInterceptor])),

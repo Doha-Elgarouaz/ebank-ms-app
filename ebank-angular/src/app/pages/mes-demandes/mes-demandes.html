@@ -33,7 +33,48 @@
   </div>
 }
 
-<h2>Mes demandes</h2>
+<div class="card mb-4 border-info">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div>
+        <h5 class="card-title mb-1">Association Telegram (MCP)</h5>
+        @if (telegramStatus()?.linked) {
+          <span class="badge bg-success me-2">Associé</span>
+          <small class="text-muted">
+            Chat ID : <strong>{{ telegramStatus()?.chatId }}</strong>
+            @if (telegramStatus()?.linkedAt) {
+              (le {{ telegramStatus()?.linkedAt | date: 'dd/MM/yyyy HH:mm' }})
+            }
+          </small>
+        } @else {
+          <span class="badge bg-secondary me-2">Non associé</span>
+          <small class="text-muted">Générez un code puis envoyez <code>/lier CODE</code> au bot Telegram.</small>
+        }
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-outline-primary btn-sm" (click)="generateCode()">Générer un code</button>
+        @if (telegramStatus()?.linked) {
+          <button class="btn btn-outline-danger btn-sm" (click)="unlink()">Dissocier</button>
+        }
+      </div>
+    </div>
+    @if (linkCode()) {
+      <div class="alert alert-info mt-3 mb-0">
+        Code d'association : <strong class="fs-5">{{ linkCode()?.code }}</strong>
+        <span class="ms-2">(expire à {{ linkCode()?.expiresAt | date: 'HH:mm:ss' }})</span>
+        <div class="small mt-1">Envoyez <code>/lier {{ linkCode()?.code }}</code> au bot Telegram (ou via <code>POST /telegram/simulate</code>).</div>
+      </div>
+    }
+    @if (telegramMessage() && !linkCode()) {
+      <div class="alert alert-info mt-3 mb-0">{{ telegramMessage() }}</div>
+    }
+  </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h2 class="mb-0">Mes demandes</h2>
+  <button class="btn btn-outline-secondary btn-sm" (click)="load()">Actualiser</button>
+</div>
 <table class="table table-striped">
   <thead>
   <tr><th>Référence</th><th>Montant</th><th>Durée</th><th>Canal</th><th>Date</th><th>Statut</th><th>Motif</th></tr>
@@ -44,7 +85,11 @@
         <td>{{ d.reference }}</td>
         <td>{{ d.amount | number }} DH</td>
         <td>{{ d.durationMonths }} mois</td>
-        <td>{{ d.channel }}</td>
+        <td>
+          <span class="badge" [class.bg-primary]="d.channel === 'ANGULAR'" [class.bg-info]="d.channel === 'TELEGRAM'">
+            {{ d.channel }}
+          </span>
+        </td>
         <td>{{ d.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
         <td>
           <span class="badge"

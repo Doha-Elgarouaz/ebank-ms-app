@@ -1,7 +1,10 @@
 package net.doha.ebankservice.controllers;
 
+import net.doha.ebankservice.entities.AccountOperation;
 import net.doha.ebankservice.entities.BankAccount;
+import net.doha.ebankservice.entities.OperationType;
 import net.doha.ebankservice.services.BankAccountService;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -45,4 +48,22 @@ public class BankAccountRestController {
     public void deleteAccount(@PathVariable Long id) {
         bankAccountService.deleteAccount(id);
     }
+
+    @PostMapping("/{id}/operations")
+    @ResponseStatus(HttpStatus.CREATED)
+    public AccountOperation addOperation(@PathVariable Long id, @RequestBody NewOperationRequest request) {
+        return bankAccountService.addOperation(id, request.type(), request.amount(), request.description());
+    }
+
+    @GetMapping("/{id}/operations")
+    public List<AccountOperation> getOperations(@PathVariable Long id) {
+        return bankAccountService.getOperationsByAccountId(id);
+    }
+
+    @GetMapping("/operations")
+    public List<AccountOperation> getAllOperations() {
+        return bankAccountService.getAllOperations();
+    }
+
+    public record NewOperationRequest(OperationType type, double amount, String description) {}
 }

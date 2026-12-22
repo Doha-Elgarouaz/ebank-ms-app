@@ -11,3 +11,14 @@ export interface CreditRequest {
   decidedAt: string | null;
   reason: string | null;
 }
+
+export interface TelegramLinkCode {
+  code: string;
+  expiresAt: string;
+}
+
+export interface TelegramLinkStatus {
+  linked: boolean;
+  chatId: string | null;
+  linkedAt: string | null;
+}

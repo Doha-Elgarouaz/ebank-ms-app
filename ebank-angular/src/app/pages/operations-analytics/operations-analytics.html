@@ -1,0 +1,107 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Analyse temps réel des opérations (Kafka Streams)</h2>
+  <span class="badge" [class.bg-success]="connected()" [class.bg-secondary]="!connected()">
+    {{ connected() ? 'Flux SSE actif' : 'Mode snapshot / broker en attente' }}
+  </span>
+</div>
+
+@if (success()) {
+  <div class="alert alert-success">{{ success() }}</div>
+}
+@if (error()) {
+  <div class="alert alert-danger">{{ error() }}</div>
+}
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card text-bg-primary"><div class="card-body">
+      <div>Opérations traitées</div>
+      <div class="fs-2 fw-bold">{{ totalOps() }}</div>
+    </div></div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-bg-success"><div class="card-body">
+      <div>Total Crédits</div>
+      <div class="fs-2 fw-bold">{{ totalCredits() | number: '1.0-2' }} DH</div>
+    </div></div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-bg-danger"><div class="card-body">
+      <div>Total Débits</div>
+      <div class="fs-2 fw-bold">{{ totalDebits() | number: '1.0-2' }} DH</div>
+    </div></div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-bg-dark"><div class="card-body">
+      <div>Flux net</div>
+      <div class="fs-2 fw-bold">{{ totalNet() | number: '1.0-2' }} DH</div>
+    </div></div>
+  </div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <h5 class="card-title">Enregistrer une opération (publie un événement Kafka)</h5>
+    <form class="row g-3 align-items-end" (ngSubmit)="submitOperation()">
+      <div class="col-md-3">
+        <label class="form-label" for="account">Compte</label>
+        <select id="account" class="form-select" name="accountId" [(ngModel)]="selectedAccountId">
+          @for (a of accounts(); track a.id) {
+            <option [value]="a.id">{{ a.accountNumber }} ({{ a.balance | number: '1.0-2' }} DH)</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label" for="opType">Type</label>
+        <select id="opType" class="form-select" name="opType" [(ngModel)]="opType">
+          <option value="CREDIT">CREDIT</option>
+          <option value="DEBIT">DEBIT</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label" for="opAmount">Montant (DH)</label>
+        <input id="opAmount" type="number" class="form-control" name="opAmount" [(ngModel)]="opAmount" min="1" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="opDesc">Libellé</label>
+        <input id="opDesc" type="text" class="form-control" name="opDescription" [(ngModel)]="opDescription">
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Envoyer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h4 class="mb-0">Agrégations Kafka Streams par compte et fenêtre (60 s)</h4>
+  <button class="btn btn-outline-secondary btn-sm" (click)="loadSnapshot()">Rafraîchir</button>
+</div>
+<table class="table table-striped">
+  <thead>
+  <tr>
+    <th>Compte</th>
+    <th>Début période</th>
+    <th>Fin période</th>
+    <th>Nb opérations</th>
+    <th>Total Crédits</th>
+    <th>Total Débits</th>
+    <th>Solde net</th>
+  </tr>
+  </thead>
+  <tbody>
+    @for (s of stats(); track s.accountNumber + s.windowStart) {
+      <tr>
+        <td><strong>{{ s.accountNumber }}</strong></td>
+        <td>{{ s.windowStart | date: 'HH:mm:ss' }}</td>
+        <td>{{ s.windowEnd | date: 'HH:mm:ss' }}</td>
+        <td>{{ s.operationCount }}</td>
+        <td class="text-success">{{ s.totalCredit | number: '1.0-2' }} DH</td>
+        <td class="text-danger">{{ s.totalDebit | number: '1.0-2' }} DH</td>
+        <td class="fw-bold">{{ s.netAmount | number: '1.0-2' }} DH</td>
+      </tr>
+    } @empty {
+      <tr><td colspan="7">Aucune opération agrégée pour le moment. Démarrez Kafka (<code>docker compose up -d</code>) et enregistrez une opération.</td></tr>
+    }
+  </tbody>
+</table>
